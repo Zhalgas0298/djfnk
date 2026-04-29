@@ -2,248 +2,248 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>С Днем Рождения!</title>
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Для тебя ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --primary-color: #ff4d6d;
-            --bg-color: #fff0f3;
-        }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            margin: 0;
-            overflow-x: hidden;
-            scroll-behavior: smooth;
-        }
-
-        /* Общие стили секций */
-        section {
-            min-height: 100vh;
+            font-family: 'Nunito', sans-serif;
+            height: 100vh;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px;
-            box-sizing: border-box;
-        }
-
-        .hidden { display: none !important; }
-
-        /* --- Секция 1: Таймлайн --- */
-        .timeline {
-            max-width: 900px;
-            margin: 0 auto;
+            overflow: hidden;
             position: relative;
         }
 
-        .timeline-item {
-            display: flex;
-            align-items: center;
-            margin-bottom: 100px;
-            width: 100%;
-        }
-
-        .timeline-item:nth-child(even) { flex-direction: row-reverse; }
-
-        .photo-frame {
-            width: 300px;
-            height: 300px;
-            background: #ddd;
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-        }
-
-        .photo-frame img {
+        /* ЭЛЕМЕНТ ДЛЯ ФОНА */
+        #bg-image {
+            position: fixed; /* Фиксируем на всем экране */
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            z-index: -1; /* Ставим ПОД контент */
+            
+            /* Изначальный фон (градиент) */
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            
+            /* Настройки для фотографий, чтобы они красиво растягивались */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            
+            /* Плавный переход при смене фото */
+            transition: background-image 0.8s ease-in-out, filter 0.8s ease;
         }
 
-        .text-content {
-            padding: 40px;
-            flex: 1;
+        /* Основная карточка (теперь она полупрозрачная, чтобы видеть фон) */
+        .main-card {
+            background: rgba(255, 255, 255, 0.85); /* Полупрозрачный белый */
+            backdrop-filter: blur(5px); /* Легкое размытие фона за карточкой */
+            padding: 30px 25px;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            width: 92%;
+            max-width: 420px;
+            text-align: center;
+            z-index: 10;
+            animation: fadeIn 0.8s ease;
         }
 
-        .btn-next-step {
-            padding: 15px 40px;
-            font-size: 1.2rem;
-            background: var(--primary-color);
+        /* Стили для текста внутри слайдера */
+        .slider-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            min-height: 50px; /* Чтобы карточка не прыгала при смене текста */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-next {
+            padding: 12px 35px;
+            background: #ff6b6b;
             color: white;
             border: none;
             border-radius: 50px;
             cursor: pointer;
-            transition: transform 0.3s;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+            transition: 0.3s;
+        }
+        .btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,107,107,0.4); }
+
+        /* Блок с вопросом (использует те же стили карточки) */
+        .question-screen { display: none; }
+
+        h1 { font-family: 'Pacifico', cursive; color: #d63031; margin-bottom: 10px; font-size: 28px; }
+
+        .location-link {
+            display: inline-block;
+            margin: 15px 0;
+            color: #62ad2d;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 15px;
+            border-bottom: 2px dashed #62ad2d;
         }
 
-        /* --- Секция 2: Квест --- */
-        #quiz-section { background: #ffe5ec; }
-        .quiz-card {
-            background: white;
-            padding: 40px;
-            border-radius: 30px;
-            text-align: center;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
-        }
-
-        /* --- Секция 3: Финал --- */
-        .final-buttons {
-            position: relative;
-            height: 300px;
-            width: 100%;
+        .buttons-wrap {
             display: flex;
             justify-content: center;
-            align-items: center;
-            gap: 20px;
+            gap: 15px;
+            margin-top: 25px;
+            height: 60px;
+            position: relative;
         }
 
-        #no-btn { transition: 0.1s; z-index: 10; }
-        
-        .huge-btns button {
-            padding: 20px 50px;
-            font-size: 2rem;
-            margin: 10px;
-            cursor: pointer;
+        .btn {
+            padding: 12px 30px;
             border: none;
-            border-radius: 15px;
-            background: var(--primary-color);
-            color: white;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 17px;
+            cursor: pointer;
+            transition: 0.3s;
         }
+
+        .btn-yes { background: #00b894; color: white; box-shadow: 0 4px 15px rgba(0,184,148,0.3); }
+        .btn-no { background: #fab1a0; color: #d63031; position: absolute; }
+
+        /* Успех */
+        .success-screen { display: none; }
+        .success-title { font-family: 'Pacifico', cursive; font-size: 30px; color: #6c5ce7; margin-bottom: 15px; }
+        .success-msg { line-height: 1.6; color: #444; margin-bottom: 20px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
     </style>
 </head>
 <body>
 
-    <section id="timeline-section">
-        <h1>Наша история в фото ❤️</h1>
-        <div class="timeline">
-            <div class="timeline-item" data-aos="fade-right">
-                <div class="photo-frame"><img src="https://via.placeholder.com/300" alt="Фото 1"></div>
-                <div class="text-content">
-                    <h3>Первая встреча</h3>
-                    <p>Это было в парке, тогда мы еще не знали, что станем такими близкими...</p>
-                </div>
-            </div>
+<div id="bg-image"></div>
 
-            <div class="timeline-item" data-aos="fade-left">
-                <div class="photo-frame"><img src="https://via.placeholder.com/300" alt="Фото 2"></div>
-                <div class="text-content">
-                    <h3>Тот самый день</h3>
-                    <p>Помнишь, как мы заблудились в торговом центре?</p>
-                </div>
-            </div>
+<audio id="bgMusic" loop preload="auto">
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<div class="main-card">
+    
+    <div id="slider">
+        <div class="slider-text" id="active-text">Нажми "Дальше", чтобы начать... ✨</div>
+        <button class="btn-next" onclick="nextSlide()">Дальше ✨</button>
+    </div>
+
+    <div class="question-screen" id="quiz">
+        <h1>Ты будешь там? 🥹</h1>
+        <p style="color:#666;">Мы приглашаем тебя отметить этот день вместе!</p>
+        <a href="ВСТАВЬ_ССЫЛКУ_НА_2GIS_СЮДА" target="_blank" class="location-link">📍 Посмотреть место в 2GIS</a>
+        <div class="buttons-wrap">
+            <button class="btn btn-yes" onclick="showSuccess()">Да!</button>
+            <button class="btn btn-no" id="noBtn" onmouseover="moveNo()" onclick="moveNo()">Нет</button>
         </div>
-        <button class="btn-next-step" onclick="startQuiz()">Что дальше? ✨</button>
-    </section>
+    </div>
 
-    <section id="quiz-section" class="hidden">
-        <div class="quiz-card">
-            <h2 id="question-text">Вопрос 1</h2>
-            <div id="answers">
-                </div>
-        </div>
-    </section>
+    <div class="success-screen" id="success">
+        <h1 class="success-title">Ураа! 🎉</h1>
+        <p class="success-msg">
+            Мы безумно рады, что ты придешь!<br>
+            Твое присутствие сделает этот день особенным.<br><br>
+            <strong>Ждем тебя 30 апреля в 18:00!</strong>
+        </p>
+        <a href="ВСТАВЬ_ССЫЛКУ_НА_2GIS_СЮДА" target="_blank" class="location-link">📍 Посмотреть место в 2GIS</a>
+        <div style="font-size: 50px; margin-top: 25px;">🥳💖✨</div>
+    </div>
+</div>
 
-    <section id="final-section" class="hidden">
-        <h1>Мы тебя приглашаем отметить этот день! Придешь?</h1>
-        <div class="final-buttons">
-            <button id="yes-btn" class="btn-next-step" onclick="win()">ДА!</button>
-            <button id="no-btn" class="btn-next-step">Нет</button>
-        </div>
-    </section>
+<script>
+    // Массив с путями к твоим фотографиям
+    const photos = ['1.jpg', '2.jpg', '3.jpg'];
+    // Массив с текстами для каждого фото
+    const texts = [
+        "Сначала вспомни эти моменты...",
+        "Как нам было весело вместе!",
+        "И это только начало! Готов(а) к продолжению?"
+    ];
 
-    <section id="serious-section" class="hidden">
-        <h1>ТЫ СЕРЬЕЗНО? Хватит нажимать "Нет"! 😠</h1>
-        <div class="huge-btns">
-            <button onclick="win()">ДА</button>
-            <button onclick="win()">КОНЕЧНО ДА</button>
-        </div>
-    </section>
+    let currentSlide = -1; // Начинаем с -1, чтобы первый клик показал фото №0
+    let attempts = 0;
+    let musicStarted = false;
+    
+    const bgElement = document.getElementById('bg-image');
+    const textElement = document.getElementById('active-text');
+    const music = document.getElementById('bgMusic');
 
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <script>
-        AOS.init();
+    // Функция плавного появления музыки
+    function playMusicWithFade() {
+        if (!music || musicStarted) return;
+        music.volume = 0;
+        music.play().catch(() => console.log("Нужен клик для звука"));
+        let fadeIn = setInterval(() => {
+            if (music.volume < 0.9) music.volume += 0.05;
+            else { music.volume = 1; clearInterval(fadeIn); }
+        }, 100);
+        musicStarted = true;
+    }
 
-        // Данные квеста
-        const quizData = [
-            { q: "Как зовут моего любимого кота?", a: ["Барсик", "Мурзик", "Программист"], correct: 2 },
-            { q: "В каком году мы познакомились?", a: ["2022", "2023", "2024"], correct: 1 }
-        ];
+    // ЛОГИКА СЛАЙДЕРА (МЕНЯЕМ ФОН БОДИ)
+    function nextSlide() {
+        playMusicWithFade(); // Запускаем музыку при первом клике
+        
+        currentSlide++;
 
-        let currentQuestion = 0;
+        if (currentSlide < photos.length) {
+            // 1. Меняем фоновое изображение
+            bgElement.style.backgroundImage = `url(${photos[currentSlide]})`;
+            // 2. Меняем текст
+            textElement.textContent = texts[currentSlide];
+            // 3. Немного затемняем фон, чтобы текст лучше читался
+            bgElement.style.filter = "brightness(0.7)"; 
+        } else {
+            // Переход к вопросу
+            document.getElementById('slider').style.display = 'none';
+            document.getElementById('quiz').style.display = 'block';
+            // Убираем затемнение фона для экрана вопроса
+            bgElement.style.filter = "brightness(1) blur(2px)"; // Добавляем легкое размытие
+        }
+    }
 
-        function startQuiz() {
-            document.getElementById('timeline-section').classList.add('hidden');
-            document.getElementById('quiz-section').classList.remove('hidden');
-            showQuestion();
+    // Убегающая кнопка (до 10 попыток)
+    function moveNo() {
+        attempts++;
+        const noBtn = document.getElementById('noBtn');
+        
+        if (attempts >= 10) {
+            noBtn.textContent = "Конечно ДА!";
+            noBtn.style.background = "#00b894";
+            noBtn.style.color = "white";
+            noBtn.style.position = "relative";
+            noBtn.style.left = "0"; noBtn.style.top = "0";
+            noBtn.style.boxShadow = "0 4px 15px rgba(0,184,148,0.3)";
+            noBtn.onmouseover = null;
+            noBtn.onclick = showSuccess;
+            return;
         }
 
-        function showQuestion() {
-            const data = quizData[currentQuestion];
-            document.getElementById('question-text').innerText = data.q;
-            const answersDiv = document.getElementById('answers');
-            answersDiv.innerHTML = '';
-            
-            data.a.forEach((ans, index) => {
-                const btn = document.createElement('button');
-                btn.innerText = ans;
-                btn.className = 'btn-next-step';
-                btn.style.margin = '10px';
-                btn.onclick = () => checkAnswer(index);
-                answersDiv.appendChild(btn);
-            });
-        }
+        noBtn.style.position = 'fixed';
+        const p = 20;
+        const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - p);
+        const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - p);
+        noBtn.style.left = Math.max(p, x) + 'px';
+        noBtn.style.top = Math.max(p, y) + 'px';
+    }
 
-        function checkAnswer(index) {
-            if (index === quizData[currentQuestion].correct) {
-                currentQuestion++;
-                if (currentQuestion < quizData.length) {
-                    showQuestion();
-                } else {
-                    showFinal();
-                }
-            } else {
-                alert("Неправильно! Попробуй еще раз :P");
-            }
-        }
+    function showSuccess() {
+        document.getElementById('quiz').style.display = 'none';
+        document.getElementById('success').style.display = 'block';
+        // Убираем размытие фона
+        bgElement.style.filter = "brightness(1) blur(0px)";
+    }
+</script>
 
-        function showFinal() {
-            document.getElementById('quiz-section').classList.add('hidden');
-            document.getElementById('final-section').classList.remove('hidden');
-        }
-
-        // Логика убегающей кнопки
-        const noBtn = document.getElementById('no-btn');
-        let attempts = 0;
-
-        const moveBtn = () => {
-            if (attempts < 10) {
-                const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
-                const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
-                noBtn.style.position = 'fixed';
-                noBtn.style.left = x + 'px';
-                noBtn.style.top = y + 'px';
-                attempts++;
-            } else {
-                document.getElementById('final-section').classList.add('hidden');
-                document.getElementById('serious-section').classList.remove('hidden');
-            }
-        };
-
-        noBtn.addEventListener('mouseover', moveBtn);
-        noBtn.addEventListener('touchstart', moveBtn); // Для мобилок
-
-        function win() {
-            confetti({
-                particleCount: 150,
-                spread: 70,
-                origin: { y: 0.6 }
-            });
-            alert("УРА! Мы тебя ждем! ❤️");
-        }
-    </script>
 </body>
 </html>
