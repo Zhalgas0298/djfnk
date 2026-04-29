@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С Днем Рождения!</title>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff4d6d;
+            --bg-color: #fff0f3;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Общие стили секций */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- Секция 1: Таймлайн --- */
+        .timeline {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 100px;
+            width: 100%;
+        }
+
+        .timeline-item:nth-child(even) { flex-direction: row-reverse; }
+
+        .photo-frame {
+            width: 300px;
+            height: 300px;
+            background: #ddd;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .text-content {
+            padding: 40px;
+            flex: 1;
+        }
+
+        .btn-next-step {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        /* --- Секция 2: Квест --- */
+        #quiz-section { background: #ffe5ec; }
+        .quiz-card {
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+        }
+
+        /* --- Секция 3: Финал --- */
+        .final-buttons {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        #no-btn { transition: 0.1s; z-index: 10; }
+        
+        .huge-btns button {
+            padding: 20px 50px;
+            font-size: 2rem;
+            margin: 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 15px;
+            background: var(--primary-color);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <section id="timeline-section">
+        <h1>Наша история в фото ❤️</h1>
+        <div class="timeline">
+            <div class="timeline-item" data-aos="fade-right">
+                <div class="photo-frame"><img src="https://via.placeholder.com/300" alt="Фото 1"></div>
+                <div class="text-content">
+                    <h3>Первая встреча</h3>
+                    <p>Это было в парке, тогда мы еще не знали, что станем такими близкими...</p>
+                </div>
+            </div>
+
+            <div class="timeline-item" data-aos="fade-left">
+                <div class="photo-frame"><img src="https://via.placeholder.com/300" alt="Фото 2"></div>
+                <div class="text-content">
+                    <h3>Тот самый день</h3>
+                    <p>Помнишь, как мы заблудились в торговом центре?</p>
+                </div>
+            </div>
+        </div>
+        <button class="btn-next-step" onclick="startQuiz()">Что дальше? ✨</button>
+    </section>
+
+    <section id="quiz-section" class="hidden">
+        <div class="quiz-card">
+            <h2 id="question-text">Вопрос 1</h2>
+            <div id="answers">
+                </div>
+        </div>
+    </section>
+
+    <section id="final-section" class="hidden">
+        <h1>Мы тебя приглашаем отметить этот день! Придешь?</h1>
+        <div class="final-buttons">
+            <button id="yes-btn" class="btn-next-step" onclick="win()">ДА!</button>
+            <button id="no-btn" class="btn-next-step">Нет</button>
+        </div>
+    </section>
+
+    <section id="serious-section" class="hidden">
+        <h1>ТЫ СЕРЬЕЗНО? Хватит нажимать "Нет"! 😠</h1>
+        <div class="huge-btns">
+            <button onclick="win()">ДА</button>
+            <button onclick="win()">КОНЕЧНО ДА</button>
+        </div>
+    </section>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script>
+        AOS.init();
+
+        // Данные квеста
+        const quizData = [
+            { q: "Как зовут моего любимого кота?", a: ["Барсик", "Мурзик", "Программист"], correct: 2 },
+            { q: "В каком году мы познакомились?", a: ["2022", "2023", "2024"], correct: 1 }
+        ];
+
+        let currentQuestion = 0;
+
+        function startQuiz() {
+            document.getElementById('timeline-section').classList.add('hidden');
+            document.getElementById('quiz-section').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const data = quizData[currentQuestion];
+            document.getElementById('question-text').innerText = data.q;
+            const answersDiv = document.getElementById('answers');
+            answersDiv.innerHTML = '';
+            
+            data.a.forEach((ans, index) => {
+                const btn = document.createElement('button');
+                btn.innerText = ans;
+                btn.className = 'btn-next-step';
+                btn.style.margin = '10px';
+                btn.onclick = () => checkAnswer(index);
+                answersDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(index) {
+            if (index === quizData[currentQuestion].correct) {
+                currentQuestion++;
+                if (currentQuestion < quizData.length) {
+                    showQuestion();
+                } else {
+                    showFinal();
+                }
+            } else {
+                alert("Неправильно! Попробуй еще раз :P");
+            }
+        }
+
+        function showFinal() {
+            document.getElementById('quiz-section').classList.add('hidden');
+            document.getElementById('final-section').classList.remove('hidden');
+        }
+
+        // Логика убегающей кнопки
+        const noBtn = document.getElementById('no-btn');
+        let attempts = 0;
+
+        const moveBtn = () => {
+            if (attempts < 10) {
+                const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+                const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+                noBtn.style.position = 'fixed';
+                noBtn.style.left = x + 'px';
+                noBtn.style.top = y + 'px';
+                attempts++;
+            } else {
+                document.getElementById('final-section').classList.add('hidden');
+                document.getElementById('serious-section').classList.remove('hidden');
+            }
+        };
+
+        noBtn.addEventListener('mouseover', moveBtn);
+        noBtn.addEventListener('touchstart', moveBtn); // Для мобилок
+
+        function win() {
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+            alert("УРА! Мы тебя ждем! ❤️");
+        }
+    </script>
+</body>
+</html>
